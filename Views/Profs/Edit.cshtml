@@ -1,0 +1,204 @@
+@model Models.Teacher
+
+@{
+    ViewBag.Title = "Prof - Modification";
+
+
+    string sSaison = Session["session"] != null ? Session["session"].ToString() : "Hiver";
+    string sAnnee = Session["year"] != null ? Session["year"].ToString() : "2026";
+
+  
+    string sessionAffichee = ViewBag.SessionComplete ?? (sSaison + " " + sAnnee);
+}
+
+<div style="padding: 10px; font-family: Arial, sans-serif;">
+
+    @using (Html.BeginForm("Edit", "Profs", FormMethod.Post, new { enctype = "multipart/form-data", id = "editForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.Id)
+        @Html.HiddenFor(model => model.Code)
+        @Html.HiddenFor(model => model.Avatar)
+
+        @* --- SECTION INFORMATIONS --- *@
+        <div class="toggle-section" data-target="infoEdit" style="background-color: #ccc; padding: 8px 10px; border-radius: 4px; cursor: pointer; margin-bottom: 5px;">
+            <i class="fa fa-caret-down toggle-icon" style="margin-right: 10px;"></i>
+            <span style="font-weight: bold;">Informations - [@Model.Code]</span>
+        </div>
+
+        <div id="infoEdit" style="padding: 15px 10px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Prénom</label>
+                @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control", style = "width: 100%; border-radius: 8px;", required = "required" })
+                @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Nom</label>
+                @Html.TextBoxFor(model => model.LastName, new { @class = "form-control", style = "width: 100%; border-radius: 8px;", required = "required" })
+                @Html.ValidationMessageFor(model => model.LastName, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Adresse Courriel</label>
+                @Html.TextBoxFor(model => model.Email, new { @class = "form-control", style = "width: 100%; border-radius: 8px;", type = "email", required = "required" })
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Date d'embauche</label>
+                @Html.TextBoxFor(model => model.StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", style = "width: 100%; border-radius: 8px;", type = "date", required = "required" })
+                @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Téléphone</label>
+                @Html.TextBoxFor(model => model.Phone, new { @id = "Phone", @class = "form-control", style = "width: 100%; border-radius: 8px;", placeholder = "(000) 000-0000 poste 00000" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #666; margin-bottom: 5px; font-weight: bold;">Avatar</label>
+                <div style="margin-bottom: 10px;">
+                    
+                    <input type="file" name="AvatarUpload" id="AvatarUpload" accept="image/*" style="display: none;" onchange="previewImage(this)" />
+
+                    <label for="AvatarUpload" style="cursor: pointer;">
+                        <div id="imagePreviewContainer" style="width: 100%; max-width: 400px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; background-color: #f9f9f9;">
+                            @{
+                               
+                                string editAvatarPath = Url.Content("~/Content/UI-Images/na.png");
+                                if (!string.IsNullOrEmpty(Model.Avatar))
+                                {
+                                
+                                    editAvatarPath = Url.Content(Model.Avatar);
+                                }
+                            }
+                            <img id="avatar-preview" src="@editAvatarPath" style="width: 100%; display: block;" onerror="this.src='@Url.Content("~/Content/UI-Images/na.png")';" />
+                        </div>
+                        <div style="margin-top: 5px; color: #3498db; font-size: 0.9em;"><i class="fa fa-camera"></i> Cliquez pour changer l'image</div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        @* --- SECTION ALLOCATION --- *@
+        <div class="toggle-section" data-target="allocEdit" style="background-color: #ccc; padding: 8px 10px; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+            <i class="fa fa-caret-down toggle-icon" style="margin-right: 10px;"></i>
+           
+            <span style="font-weight: bold;">Allocation : @sessionAffichee</span>
+        </div>
+
+        <div id="allocEdit" style="padding: 15px 10px;">
+            <div style="margin-bottom: 10px;">
+                <select id="selectedCourses" name="selectedCourses" multiple class="form-control" style="height: 150px; width: 100%; border-radius: 8px; font-family: monospace;">
+                    @if (ViewBag.SelectedCourses != null)
+                    {
+                        foreach (var course in (List<Models.Course>)ViewBag.SelectedCourses)
+                        {
+                            <option value="@course.Id">@course.Caption</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 10px; display: flex; justify-content: center; gap: 15px;">
+                <button type="button" id="moveButton" onclick="moveCourse()" style="border: none; background: none; color: #3498db; font-size: 1.5em; cursor: pointer;">
+                    <i class="fa fa-circle-arrow-up"></i>
+                </button>
+                <button type="button" onclick="removeCourse()" style="border: none; background: none; color: #e74c3c; font-size: 1.5em; cursor: pointer;">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+
+            <div>
+                <select id="availableCourses" multiple class="form-control" style="height: 200px; width: 100%; border-radius: 8px; font-family: monospace;">
+                    @if (ViewBag.AvailableCourses != null)
+                    {
+                        foreach (var course in (List<Models.Course>)ViewBag.AvailableCourses)
+                        {
+                            <option value="@course.Id">@course.Caption</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <input type="submit" id="btn-submit-main" style="display:none;" />
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.maskedinput/1.4.1/jquery.maskedinput.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#Phone").mask("(999) 999-9999 ?poste 99999");
+
+            $('.toggle-section').click(function () {
+                var targetId = $(this).data('target');
+                var content = $('#' + targetId);
+                var icon = $(this).find('.toggle-icon');
+                content.slideToggle(300);
+                if (content.is(':visible')) {
+                    icon.css('transform', 'rotate(-90deg)');
+                } else {
+                    icon.css('transform', 'rotate(0deg)');
+                }
+            });
+
+            $('#availableCourses, #selectedCourses').on('change', function () {
+                var isAvailable = (this.id === 'availableCourses');
+                if (isAvailable) $('#selectedCourses').prop('selectedIndex', -1);
+                else $('#availableCourses').prop('selectedIndex', -1);
+
+                var arrow = document.querySelector('#moveButton i');
+                arrow.className = isAvailable ? "fa fa-circle-arrow-up" : "fa fa-circle-arrow-down";
+            });
+        });
+
+        function moveCourse() {
+            var available = document.getElementById('availableCourses');
+            var selected = document.getElementById('selectedCourses');
+
+            if (available.selectedIndex !== -1) {
+                for (let i = 0; i < available.options.length; i++) {
+                    if (available.options[i].selected) {
+                        let opt = available.options[i];
+                        selected.appendChild(new Option(opt.text, opt.value));
+                        available.remove(i--);
+                    }
+                }
+            } else if (selected.selectedIndex !== -1) {
+                removeCourse();
+            }
+        }
+
+        function removeCourse() {
+            var available = document.getElementById('availableCourses');
+            var selected = document.getElementById('selectedCourses');
+            for (let i = 0; i < selected.options.length; i++) {
+                if (selected.options[i].selected) {
+                    available.appendChild(new Option(selected.options[i].text, selected.options[i].value));
+                    selected.remove(i--);
+                }
+            }
+        }
+
+        function submitForm() {
+            var selectedSelect = document.getElementById('selectedCourses');
+            for (let i = 0; i < selectedSelect.options.length; i++) {
+                selectedSelect.options[i].selected = true;
+            }
+            document.getElementById('btn-submit-main').click();
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#avatar-preview').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

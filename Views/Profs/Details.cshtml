@@ -1,0 +1,115 @@
+@model Models.Teacher
+
+@{
+    ViewBag.Title = "Prof - Détails";
+    Session["currentMediaTitle"] = Model.FirstName + " " + Model.LastName;
+}
+
+@* Formulaire de suppression invisible *@
+@using (Html.BeginForm("Delete", "Profs", new { id = Model.Id }, FormMethod.Post, new { id = "deleteForm" }))
+{
+    @Html.AntiForgeryToken()
+}
+
+<div style="padding: 10px; font-family: Arial, sans-serif;">
+
+    @* --- SECTION IDENTITÉ --- *@
+    <div id="profHeaderContainer">
+        <div class="toggle-section" data-target="infoContent" style="background-color: #ccc; padding: 8px 10px; display: flex; align-items: center; border-radius: 4px; cursor: pointer; margin-bottom: 2px;">
+            <i class="fa fa-caret-right toggle-icon" style="margin-right: 10px; transition: transform 0.3s; transform: rotate(90deg);"></i>
+            <span style="font-weight: bold;">
+                <i class="fa fa-chalkboard-user" style="margin-right: 10px;"></i>
+                <span id="displayFullName">@Model.FirstName @Model.LastName</span>
+            </span>
+        </div>
+    </div>
+
+    <div id="infoContent" style="padding: 15px 0 15px 30px; overflow: hidden; display: block;">
+        <div id="profProfileContainer">
+            @Html.Partial("_ProfAllocations", new List<Models.Allocations>())
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
+
+    @* --- SECTION ALLOCATIONS --- *@
+    <h2 style="font-size: 1.5em; margin: 20px 0 10px 0;">Allocations</h2>
+
+    <div id="profAllocContainer">
+        @Html.Partial("_ProfAllocations", new List<Models.Allocations>())
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            
+            $(document).on('click', '.toggle-section', function () {
+                var targetId = $(this).data('target');
+                var content = $('#' + targetId);
+                var icon = $(this).find('.toggle-icon');
+
+                content.slideToggle(300, function () {
+                    if (content.is(':visible')) {
+                        icon.css('transform', 'rotate(90deg)');
+                    } else {
+                        icon.css('transform', 'rotate(0deg)');
+                    }
+                });
+            });
+
+            
+            refreshProf();
+            setInterval(refreshProf, 5000);
+        });
+
+        function refreshProf() {
+           
+            var state = {};
+            
+            $('#infoContent, .session-accordion').each(function() {
+                state[$(this).attr('id')] = $(this).is(':visible');
+            });
+
+           
+            $.get("/Profs/GetProfProfile/@Model.Id", function (data) {
+                $("#profProfileContainer").html(data);
+
+             
+                var updatedName = $("#hiddenFullName").val();
+                $("#displayFullName").text(updatedName);
+
+               
+                if (state["infoContent"]) {
+                    $("#infoContent").show();
+                    $('[data-target="infoContent"]').find('.toggle-icon').css('transform', 'rotate(90deg)');
+                } else {
+                    $("#infoContent").hide();
+                    $('[data-target="infoContent"]').find('.toggle-icon').css('transform', 'rotate(0deg)');
+                }
+            });
+
+            
+            $.get("/Profs/GetProfAllocations/@Model.Id", function (data) {
+                $("#profAllocContainer").html(data);
+
+                $(".session-accordion").each(function() {
+                    var id = $(this).attr('id');
+                    if (state[id]) {
+                        $(this).show();
+                        $('[data-target="' + id + '"]').find('.toggle-icon').css('transform', 'rotate(90deg)');
+                    } else {
+                        $(this).hide();
+                        $('[data-target="' + id + '"]').find('.toggle-icon').css('transform', 'rotate(0deg)');
+                    }
+                });
+            });
+        }
+
+        function confirmDelete() {
+            if (confirm("Voulez-vous vraiment supprimer ce professeur ?")) {
+                document.getElementById('deleteForm').submit();
+            }
+        }
+    </script>
+}

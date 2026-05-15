@@ -1,0 +1,56 @@
+@model Models.Student
+
+@using (Html.BeginForm("Delete", "Students", new { id = Model.Code }, FormMethod.Post, new { id = "deleteForm" }))
+{
+    @Html.AntiForgeryToken()
+}
+
+@* Zone de profil rafraîchie *@
+<div id="profileContainer">
+    @Html.Partial("_StudentProfile", Model)
+</div>
+
+<hr />
+
+@* Zone des cours rafraîchie *@
+<div id="coursesContainer">
+
+    @Html.Partial("_StudentCourses", Model)
+</div>
+
+@section Scripts {
+    <script>
+        function refreshStudent() {
+
+            var closedIds = [];
+            $(".year-accordion").each(function() {
+                if (!this.open) {
+                    closedIds.push($(this).attr("id"));
+                }
+            });
+
+
+            $.get("/Students/GetStudentCourses/@Model.Id", function (data) {
+                $("#coursesContainer").html(data);
+
+
+                closedIds.forEach(function(id) {
+                    $("#" + id).prop("open", false);
+                });
+            });
+
+
+            $.get("/Students/GetStudentProfile/@Model.Id", function (data) {
+                $("#profileContainer").html(data);
+            });
+        }
+
+        $(document).ready(function () {
+
+            refreshStudent();
+
+
+            setInterval(refreshStudent, 5000);
+        });
+    </script>
+}

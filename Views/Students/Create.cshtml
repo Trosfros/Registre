@@ -1,0 +1,84 @@
+﻿@model Models.Student
+
+@{
+    ViewBag.Title = "Étudiant - Ajout";
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.Code)
+
+    <fieldset class="form-container">
+        <legend>
+            <i class="fa fa-user-plus"></i> Étudiant - Ajout
+        </legend>
+
+        <div class="form-content">
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <details open id="details_info_creation">
+               
+                <summary>
+                    Informations - [@(Model != null && !string.IsNullOrEmpty(Model.Code) ? Model.Code : ViewBag.GeneratedCode)]
+                </summary>
+
+                <div class="form-group">
+                    <label>Prénom</label>
+                    @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Nom</label>
+                    @Html.TextBoxFor(model => model.LastName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.LastName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Date de naissance</label>
+                    @Html.TextBoxFor(model => model.BirthDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                    @Html.ValidationMessageFor(model => model.BirthDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Courriel</label>
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", type = "email" })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control", placeholder = "(000) 000-0000" })
+                    @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+                </div>
+            </details>
+        </div>
+    </fieldset>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            if (typeof RestoreDetailsState === "function") {
+                RestoreDetailsState();
+            }
+
+            $('#Phone').on('input', function () {
+                var number = $(this).val().replace(/\D/g, '');
+                var len = number.length;
+
+                if (len == 0) {
+                    $(this).val("");
+                } else if (len <= 3) {
+                    $(this).val("(" + number);
+                } else if (len <= 6) {
+                    $(this).val("(" + number.substring(0, 3) + ") " + number.substring(3));
+                } else {
+                    $(this).val("(" + number.substring(0, 3) + ") " + number.substring(3, 6) + "-" + number.substring(6, 10));
+                }
+            });
+        });
+    </script>
+}

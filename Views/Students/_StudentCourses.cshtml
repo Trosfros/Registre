@@ -1,0 +1,58 @@
+@model Models.Student
+@using DAL
+
+@{
+    var registrations = ViewBag.Inscriptions as List<Models.Registration>;
+    if (registrations == null) { registrations = new List<Models.Registration>(); }
+
+  
+    var years = new HashSet<int>();
+    years.Add(2026);
+    years.Add(2025);
+
+    foreach (var reg in registrations)
+    {
+        years.Add(reg.Year);
+    }
+}
+
+<h3 style="margin: 20px 0 10px 0;">Inscriptions</h3>
+
+@foreach (var year in years.OrderByDescending(y => y))
+{
+   
+    var yearRegistrations = registrations
+        .Where(r => r.Year == year && r.Course != null)
+        .OrderBy(r => r.Course.Code)
+        .ToList();
+
+    <details @(year == DateTime.Now.Year ? "open" : "") id="details_@year" class="year-accordion">
+        <summary>@year</summary>
+        <div class="courses-list" style="padding: 10px 20px;">
+            @if (yearRegistrations.Any())
+            {
+                <ul style="list-style-type: none; padding-left: 0;">
+                    @foreach (var reg in yearRegistrations)
+                    {
+                        <li style="margin-bottom: 4px;">
+                          
+                            <span style="color: black;">[@reg.Course.Session]</span>
+
+                            
+                            <a href="/Courses/Details/@reg.CourseId" style="text-decoration: none; color: #007bff; font-weight: bold;">
+                                @reg.Course.Code
+                            </a>
+
+                           
+                            - @reg.Course.Title
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>Aucune inscription pour le moment.</p>
+            }
+        </div>
+    </details>
+}

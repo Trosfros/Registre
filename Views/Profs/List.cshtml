@@ -1,0 +1,26 @@
+﻿@model IEnumerable<Models.Teacher>
+@{ ViewBag.Title = "Liste des profs"; }
+
+<div id="teacherListContainer">
+    @* Chargement initial de la liste *@
+    @Html.Partial("_TeacherList", Model)
+</div>
+
+@section Scripts {
+    <script>
+        function refreshTeachers() {
+           
+            $.ajax({
+                url: "/Profs/GetTeacherList",
+                type: "GET",
+                success: function (data) {
+                  
+                    $("#teacherListContainer").html(data);
+                }
+            });
+        }
+
+        
+        setInterval(refreshTeachers, 5000);
+    </script>
+}

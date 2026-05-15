@@ -1,0 +1,49 @@
+@model List<Models.Allocations>
+@using Models
+
+@{
+    
+    var years = Model != null
+                ? Model.Select(a => a.Year).Distinct().OrderByDescending(y => y).ToList()
+                : new List<int>();
+
+   
+    if (!years.Any()) { years.Add(DateTime.Now.Year); }
+}
+
+@foreach (var year in years)
+{
+    var yearAlloc = Model
+        .Where(a => a.Year == year && a.Course != null)
+        .OrderBy(a => a.Course.Code)
+        .ToList();
+
+    <div class="toggle-section session-header" data-target="content_@year" style="background-color: #ccc; padding: 8px 10px; display: flex; align-items: center; border-radius: 4px; cursor: pointer; margin-bottom: 2px;">
+        <i class="fa fa-caret-right toggle-icon" style="margin-right: 10px; transition: transform 0.3s;"></i>
+        <span style="font-weight: bold;">@year</span>
+    </div>
+
+    
+    <div id="content_@year" class="session-accordion" style="padding: 15px 0 15px 40px; overflow: hidden; display: none;">
+        @if (yearAlloc.Any())
+        {
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                @foreach (var alloc in yearAlloc)
+                {
+                    <li style="margin-bottom: 8px;">
+                        <span style="font-family: monospace; color: #333;">
+                            <span style="color: gray;">[@alloc.Course.Session]</span>
+                            <a href="/Courses/Details/@alloc.CourseId" style="text-decoration: none; color: #007bff; font-weight: bold;">
+                                @alloc.Course.Code - @alloc.Course.Title
+                            </a>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div style="color: gray; font-style: italic;">Aucun cours assigné pour @year.</div>
+        }
+    </div>
+}

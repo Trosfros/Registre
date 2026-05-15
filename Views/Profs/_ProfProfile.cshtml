@@ -1,0 +1,54 @@
+@model Models.Teacher
+<input type="hidden" id="hiddenFullName" value="@Model.FirstName @Model.LastName" />
+@{
+    DateTime dateEmbauche;
+    int seniority = 0;
+    if (DateTime.TryParse(Model.StartDate, out dateEmbauche))
+    {
+        seniority = DateTime.Now.Year - dateEmbauche.Year;
+        if (dateEmbauche.Date > DateTime.Now.AddYears(-seniority))
+        {
+            seniority = seniority - 1;
+        }
+    }
+}
+
+@* 1. CODE *@
+<div style="margin-bottom: 8px;">
+    <i class="fa fa-barcode" style="width: 20px; margin-right: 10px; color: #666;"></i>
+    <span style="font-family: monospace; font-weight: bold; color: #666;">@Model.Code</span>
+</div>
+
+@* 2. TÉLÉPHONE *@
+<div style="margin-bottom: 8px;">
+    <i class="fa fa-phone" style="width: 20px; margin-right: 10px; color: #666;"></i>
+    <span>@Model.Phone</span>
+</div>
+
+@* 3. ENVELOPE *@
+<div style="margin-bottom: 8px;">
+    <i class="fa fa-envelope" style="width: 20px; margin-right: 10px; color: #666;"></i>
+    <a href="mailto:@Model.Email" style="text-decoration: none; color: #444;">@Model.Email</a>
+</div>
+
+@* 4. DATE D'EMBAUCHE *@
+<div style="margin-bottom: 8px;">
+    @if (dateEmbauche != DateTime.MinValue)
+    {
+        <span>Embauché le @dateEmbauche.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</span>
+    }
+    else
+    {
+        <span>Embauché le @Model.StartDate</span>
+    }
+</div>
+
+@* 5. ANCIENNETÉ *@
+<div style="margin-bottom: 15px;">
+    <span>@seniority ans d'ancienneté</span>
+</div>
+
+@* 6. IMAGE *@
+<div style="margin-top: 10px;">
+    <img src="@Url.Content(Model.Avatar)" alt="Avatar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd;" />
+</div>

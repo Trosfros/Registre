@@ -1,0 +1,49 @@
+﻿@model IEnumerable<IGrouping<string, Models.Course>>
+@{
+    string searchString = Session["SearchString"] as string ?? "";
+}
+
+@foreach (var sessionGroup in Model)
+{
+    var safeId = "details_" + sessionGroup.Key.Replace(" ", "_");
+
+    <details id="@safeId" class="course-details" style="margin-top: 10px;">
+        <summary style="list-style: none; outline: none;">
+            <div style="display: flex; align-items: center; background-color: #cccccc; color: #000; padding: 5px; font-weight: bold; border-radius: 2px; cursor: pointer; user-select: none;">
+                <span class="icon-custom" style="margin-right: 10px; width: 15px; text-align: center;"></span>
+                @sessionGroup.Key
+            </div>
+        </summary>
+
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            @foreach (var course in sessionGroup)
+            {
+                <li style="padding: 8px 15px; display: flex; align-items: center; border-bottom: 1px solid #eee;">
+                    <a href="/Courses/Details/@course.Id"
+                       style="color: #3333ee; text-decoration: none; min-width: 120px; font-weight: bold; display: inline-block;">
+                        @Html.Raw(Highlight(course.Code, searchString))
+                    </a>
+                    <span style="color: #222;">
+                        @Html.Raw(Highlight(course.Title, searchString))
+                    </span>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@helper Highlight(string text, string search)
+{
+    if (string.IsNullOrWhiteSpace(search) || string.IsNullOrWhiteSpace(text))
+    {@text }
+else
+{
+    var index = text.IndexOf(search, StringComparison.OrdinalIgnoreCase);
+    if (index < 0)
+    { @text }
+else
+{
+    @text.Substring(0, index)<span style="background-color: yellow; font-weight: bold;">@text.Substring(index, search.Length)</span>@Highlight(text.Substring(index + search.Length), search)
+}
+}
+}

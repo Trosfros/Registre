@@ -1,0 +1,59 @@
+﻿@model IEnumerable<IGrouping<string, Models.Student>>
+@{ ViewBag.Title = "Liste des étudiants"; }
+
+<div id="studentListContainer">
+    @Html.Partial("_StudentList", Model)
+</div>
+
+@* --- SCRIPTS --- *@
+@section Scripts {
+    <script>
+        var openedCohortes = [];
+
+        function toggleCohorte(id) {
+            var list = document.getElementById('list-' + id);
+            var icon = document.getElementById('icon-' + id);
+            if (!list || !icon) return;
+
+            if (list.style.display === "none" || list.style.display === "") {
+                list.style.display = "block";
+                icon.innerHTML = '<i class="fa fa-caret-down"></i>';
+                if (!openedCohortes.includes(id)) openedCohortes.push(id);
+            } else {
+                list.style.display = "none";
+                icon.innerHTML = '<i class="fa fa-caret-right"></i>';
+                openedCohortes = openedCohortes.filter(item => item !== id);
+            }
+        }
+
+        function refreshStudents() {
+      
+            var searchStr = $('#searchInput').val();
+            var searchY = $('#searchYear').val(); 
+
+            $.ajax({
+                url: "/Students/GetStudentList",
+                type: "GET",
+                data: { searchString: searchStr, searchYear: searchY },
+                cache: false,
+                success: function (data) {
+                    $("#studentListContainer").html(data);
+
+                    openedCohortes.forEach(function (id) {
+                        var list = document.getElementById('list-' + id);
+                        var icon = document.getElementById('icon-' + id);
+                        if (list && icon) {
+                            list.style.display = "block";
+                            icon.innerHTML = '<i class="fa fa-caret-down"></i>';
+                        }
+                    });
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            if (window.studentInterval) clearInterval(window.studentInterval);
+            window.studentInterval = setInterval(refreshStudents, 5000);
+        });
+    </script>
+}

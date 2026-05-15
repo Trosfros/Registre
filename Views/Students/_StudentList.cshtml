@@ -1,0 +1,52 @@
+﻿@model IEnumerable<IGrouping<string, Models.Student>>
+@{
+    string searchString = Session["SearchString"] as string ?? "";
+}
+
+@foreach (var cohorte in Model)
+{
+   
+    <div onclick="toggleCohorte('@cohorte.Key')"
+         style="background-color: #cccccc; color: #000; padding: 5px; margin-top: 10px; font-weight: bold; border-radius: 2px; cursor: pointer; user-select: none; display: flex; align-items: center;">
+
+        <span id="icon-@cohorte.Key" style="margin-right: 10px; width: 15px; text-align: center;">
+            <i class="fa fa-caret-right"></i> 
+        </span>
+        Cohorte @cohorte.Key
+    </div>
+
+    <ul id="list-@cohorte.Key" style="list-style: none; padding: 0; margin: 0; display: none;">
+        @foreach (var student in cohorte)
+        {
+            <li style="padding: 5px 5px; display: flex; align-items: center;">
+                <a href="/Students/Details/@student.Code"
+                   style="color: #3333ee; text-decoration: none; min-width: 100px; font-family: monospace;">
+                    @Html.Raw(Highlight(student.Code, searchString))
+                </a>
+                <span style="margin-left: 20px; color: #222;">
+                    @Html.Raw(Highlight(student.LastName, searchString)) @Html.Raw(Highlight(student.FirstName, searchString))
+                </span>
+            </li>
+        }
+    </ul>
+}
+
+@helper Highlight(string text, string search)
+{
+    if (string.IsNullOrWhiteSpace(search) || string.IsNullOrWhiteSpace(text))
+    {
+        @text
+    }
+    else
+    {
+        var index = text.IndexOf(search, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            @text
+        }
+        else
+        {
+            @text.Substring(0, index)<span style="background-color: yellow; font-weight: bold;">@text.Substring(index, search.Length)</span>@Highlight(text.Substring(index + search.Length), search)
+        }
+    }
+}

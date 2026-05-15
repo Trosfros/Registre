@@ -1,0 +1,70 @@
+﻿@model IEnumerable<IGrouping<string, Models.Course>>
+@{ ViewBag.Title = "Liste des cours"; }
+
+<div id="courseListContainer">
+    @Html.Partial("_CourseList", Model)
+</div>
+
+@section Scripts {
+    <script>
+        var storageKey = "opened_courses";
+
+        function saveState() {
+            var opened = [];
+            $('.course-details').each(function () {
+                if (this.open) opened.push(this.id);
+            });
+            localStorage.setItem(storageKey, JSON.stringify(opened));
+        }
+
+      
+        function restoreState() {
+            var opened = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+            $('.course-details').each(function () {
+                var icon = $(this).find('.icon-custom');
+                if (opened.includes(this.id)) {
+                    this.open = true;
+                    
+                    icon.html('<i class="fa fa-caret-down"></i>');
+                } else {
+                    this.open = false;
+                    
+                    icon.html('<i class="fa fa-caret-right"></i>');
+                }
+            });
+        }
+
+        // 3. Rafraîchissement AJAX
+        function refreshCourses() {
+            saveState();
+            $.ajax({
+                url: "/Courses/GetCourseList",
+                type: "GET",
+                success: function (data) {
+                    $("#courseListContainer").html(data);
+                    restoreState(); 
+                }
+            });
+        }
+
+        $(document).on('click', 'summary', function () {
+            var details = $(this).parent();
+            var icon = $(this).find('.icon-custom');
+
+            setTimeout(function () {
+                if (details.prop('open')) {
+                    icon.html('<i class="fa fa-caret-down"></i>');
+                } else {
+                    icon.html('<i class="fa fa-caret-right"></i>');
+                }
+                saveState();
+            }, 10);
+        });
+
+        $(document).ready(function () {
+            restoreState(); 
+            setInterval(refreshCourses, 5000);
+        });
+    </script>
+}

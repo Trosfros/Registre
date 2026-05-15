@@ -1,0 +1,86 @@
+@model Models.Course
+@{ ViewBag.Title = "Cours - Détails"; }
+
+@using (Html.BeginForm("Delete", "Courses", new { id = Model.Id }, FormMethod.Post, new { id = "deleteForm" }))
+{
+    @Html.AntiForgeryToken()
+}
+
+<div style="padding: 10px;">
+    <h2 style="margin: 0; color: #333;">@Model.Code</h2>
+    <h3 style="margin: 5px 0; color: #555;">Session @Model.Session</h3>
+    <h4 style="margin: 5px 0; font-weight: normal;">@Model.Title</h4>
+</div>
+<hr />
+
+<div class="inscriptions-section">
+    <h3 style="margin: 15px 0 10px 0; border-bottom: 1px solid #ccc;">
+        Étudiants inscrits (<span id="totalCount">@Model.Registrations.Count(r => r.Student != null)</span>)
+    </h3>
+
+    @* Conteneur vide qui sera rempli par AJAX *@
+    <div id="registrationsContainer">
+        @Html.Partial("_CourseRegistrations", Model)
+    </div>
+</div>
+
+<style>
+    .cohort-header {
+        list-style: none;
+        background-color: #dcdcdc;
+        padding: 10px 15px;
+        cursor: pointer;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+        .cohort-header::-webkit-details-marker {
+            display: none;
+        }
+
+    .cohort-title {
+        margin-left: 10px;
+    }
+
+    .prof-link {
+        text-decoration: none;
+        color: #0056b3;
+        font-weight: bold;
+    }
+
+    .arrow {
+        transition: transform 0.2s;
+        width: 12px;
+    }
+
+    details[open] .cohort-header .arrow {
+        transform: rotate(90deg);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        function refresh() {
+            
+            var opened = [];
+            $("details[open]").each(function() { opened.push($(this).attr('id')); });
+
+            $.ajax({
+                url: "/Courses/GetRegistrations/@Model.Id",
+                type: "GET",
+                success: function (data) {
+                    $("#registrationsContainer").html(data);
+                  
+                    opened.forEach(function(id) { $('#' + id).attr('open', 'open'); });
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            setInterval(refresh, 5000);
+        });
+    </script>
+}

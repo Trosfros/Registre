@@ -1,0 +1,213 @@
+@model Models.Student
+@{
+    ViewBag.Title = "Étudiant - Modification";
+
+    
+    var sessionActive = Session["session"] != null ? Session["session"].ToString() : "Automne";
+    var anneeActive = Session["year"] != null ? Session["year"].ToString() : Models.NextSession.Year.ToString();
+}
+
+@{
+    ViewBag.Title = "Étudiant - Modification";
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.Code)
+
+    <fieldset class="form-container">
+        @* Section Informations *@
+        <details open id="edit_info_perso">
+            <summary>
+                Informations - [@Model.Code]
+            </summary>
+
+            <div class="form-content" style="padding: 10px;">
+
+                <div class="form-group">
+                    <label>Prénom</label>
+                    @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Nom</label>
+                    @Html.TextBoxFor(model => model.LastName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.LastName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Date de naissance</label>
+                    @Html.TextBoxFor(model => model.BirthDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                    @Html.ValidationMessageFor(model => model.BirthDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Courriel</label>
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", type = "email" })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    
+                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control", placeholder = "(000) 000-0000" })
+                    @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </details>
+
+        <br />
+        @* Section Inscriptions *@
+        <details open id="edit_inscriptions">
+            <summary style="background-color: #dcdcdc; padding: 5px 10px; font-weight: bold; cursor: pointer;">
+               
+                Session @sessionActive @anneeActive - [@Model.Code]
+            </summary>
+
+            <div class="enrollment-container" style="display: flex; align-items: center; justify-content: space-around; padding: 15px;">
+                <select id="selectedCourses" name="selectedCourses" multiple class="form-control" style="width: 45%; height: 200px;">
+                    @if (ViewBag.SelectedCourses != null)
+                    {
+                        foreach (var course in ViewBag.SelectedCourses)
+                        {
+                            <option value="@course.Id" selected>@course.Caption</option>
+                        }
+                    }
+                </select>
+
+                <div class="action-buttons" style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="button" class="btn btn-primary" id="moveButton" style="border-radius: 50%; width: 40px; height: 40px;" onclick="moveCourse()">
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-danger" style="border-radius: 5px; width: 40px; height: 40px; background: none; border: none; color: #337ab7;" onclick="removeCourse()">
+                        <i class="fa fa-times fa-2x"></i>
+                    </button>
+                </div>
+
+                <select id="availableCourses" multiple class="form-control" style="width: 45%; height: 200px;">
+                    @if (ViewBag.AvailableCourses != null)
+                    {
+                        foreach (var course in ViewBag.AvailableCourses)
+                        {
+                            <option value="@course.Id">@course.Caption</option>
+                        }
+                    }
+                </select>
+            </div>
+        </details>
+
+        <button type="submit" id="btn-submit-main" style="display:none;"></button>
+    </fieldset>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Logique de restauration d'état
+            if (typeof RestoreDetailsState === "function") {
+                RestoreDetailsState();
+            }
+
+            // Fonction de formatage identique au Create
+            function formatPhoneField(selector) {
+                var number = $(selector).val().replace(/\D/g, '');
+                var len = number.length;
+
+                if (len == 0) {
+                    $(selector).val("");
+                } else if (len <= 3) {
+                    $(selector).val("(" + number);
+                } else if (len <= 6) {
+                    $(selector).val("(" + number.substring(0, 3) + ") " + number.substring(3));
+                } else {
+                    $(selector).val("(" + number.substring(0, 3) + ") " + number.substring(3, 6) + "-" + number.substring(6, 10));
+                }
+            }
+
+          
+            formatPhoneField('#Phone');
+
+            
+            $('#Phone').on('input', function () {
+                formatPhoneField(this);
+            });
+
+            
+            var available = document.getElementById('availableCourses');
+            var selected = document.getElementById('selectedCourses');
+
+            if (available) {
+                available.addEventListener('change', function () {
+                    if (this.selectedIndex !== -1) selected.selectedIndex = -1;
+                    updateArrowDirection();
+                });
+            }
+
+            if (selected) {
+                selected.addEventListener('change', function () {
+                    if (this.selectedIndex !== -1) available.selectedIndex = -1;
+                    updateArrowDirection();
+                });
+            }
+            updateArrowDirection();
+        });
+
+       
+
+        function updateArrowDirection() {
+            var arrowIcon = document.querySelector('#moveButton i');
+            if (!arrowIcon) return;
+            var availableSelected = document.getElementById('availableCourses').selectedIndex !== -1;
+            arrowIcon.className = availableSelected ? "fa fa-arrow-left" : "fa fa-arrow-right";
+        }
+
+        function moveCourse() {
+            if (document.getElementById('availableCourses').selectedIndex !== -1) addCourse();
+            else if (document.getElementById('selectedCourses').selectedIndex !== -1) removeCourse();
+        }
+
+        function addCourse() {
+            var available = document.getElementById('availableCourses');
+            var selected = document.getElementById('selectedCourses');
+            for (let i = 0; i < available.options.length; i++) {
+                if (available.options[i].selected) {
+                    let opt = available.options[i];
+                    selected.appendChild(new Option(opt.text, opt.value, true, true));
+                    available.remove(i--);
+                }
+            }
+            updateArrowDirection();
+        }
+
+        function removeCourse() {
+            var available = document.getElementById('availableCourses');
+            var selected = document.getElementById('selectedCourses');
+            for (let i = 0; i < selected.options.length; i++) {
+                if (selected.options[i].selected) {
+                    available.appendChild(new Option(selected.options[i].text, selected.options[i].value));
+                    selected.remove(i--);
+                }
+            }
+            updateArrowDirection();
+        }
+
+        window.submitForm = function () {
+            var form = document.querySelector("form");
+            var selectedSelect = document.getElementById('selectedCourses');
+            for (let i = 0; i < selectedSelect.options.length; i++) {
+                selectedSelect.options[i].selected = true;
+            }
+            if (form && form.checkValidity()) {
+                HTMLFormElement.prototype.submit.call(form);
+            } else if (form) {
+                form.reportValidity();
+            }
+        }
+    </script>
+}

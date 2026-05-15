@@ -1,0 +1,108 @@
+@model Models.Course
+
+@{
+    ViewBag.Title = "Cours - Création";
+    // Récupération de tous les étudiants pour la liste de droite [cite: 10]
+    var allStudents = DAL.DB.Students.ToList().OrderBy(s => s.LastName).ThenBy(s => s.FirstName);
+}
+
+<div style="padding: 10px; font-family: Arial, sans-serif;">
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        @* Section Informations *@
+        <details open>
+            <summary style="background-color: #dcdcdc; padding: 5px 10px; font-weight: bold; cursor: pointer; list-style: none; display: flex; align-items: center;">
+                <i class="fa fa-caret-down" style="margin-right: 10px; transition: transform 0.2s; transform: rotate(-90deg);"></i>
+                <span>Nouveau cours</span>
+            </summary>
+
+            <div style="padding: 15px; background-color: #fff; border: 1px solid #ccc; border-top: none;">
+                <div class="form-group">
+                    <label style="display: block; font-weight: bold; color: #666;">Session</label>
+                    @Html.EditorFor(model => model.Session, new { htmlAttributes = new { @class = "form-control", style = "width: 100%;" } })
+                    @Html.ValidationMessageFor(model => model.Session, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                    <label style="display: block; font-weight: bold; color: #666;">Sigle</label> 
+                    @Html.EditorFor(model => model.Code, new { htmlAttributes = new { @class = "form-control", style = "width: 100%;" } })
+                    @Html.ValidationMessageFor(model => model.Code, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                    <label style="display: block; font-weight: bold; color: #666;">Titre</label>
+                    @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control", style = "width: 100%;" } })
+                    @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </details>
+
+        @* Section Inscriptions (La partie qui manquait) *@
+        <details open style="margin-top: 20px;">
+            <summary style="background-color: #dcdcdc; padding: 5px 10px; font-weight: bold; cursor: pointer; list-style: none; display: flex; align-items: center;">
+                <i class="fa fa-caret-down" style="margin-right: 10px; transition: transform 0.2s; transform: rotate(-90deg);"></i>
+                <span>Inscriptions</span> 
+            </summary>
+
+            <div style="padding: 15px; background-color: #fff; border: 1px solid #ccc; border-top: none; display: flex; gap: 20px;">
+                
+
+                @* Liste des étudiants sélectionnés (Vide par défaut lors de la création) *@
+                <div style="flex: 1;">
+                    <select id="enrolledStudents" name="enrolledStudents" multiple size="10" style="width: 100%; padding: 5px;">
+                       
+                        @* Vide ici car le cours n'existe pas encore *@
+                    </select>
+                </div>
+
+                @* Liste de tous les étudiants disponibles *@
+                <div style="flex: 1;">
+                    <select id="allStudents" multiple size="10" style="width: 100%; padding: 5px;">
+                       
+                        @foreach (var s in allStudents)
+                        {
+                            <option value="@s.Id">@s.Code @s.LastName @s.FirstName</option>
+
+                        }
+                    </select>
+                </div>
+            </div>
+        </details>
+
+        @* Bouton de soumission invisible *@
+        <input type="submit" id="btn-submit-main" style="display:none;" />
+    }
+</div>
+
+<style>
+    .form-control {
+        border: 1px solid #ccc;
+        [cite: 7] border-radius: 4px;
+        padding: 6px 12px;
+    }
+
+    details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary {
+        list-style: none;
+        display: flex;
+        [cite: 23] align-items: center;
+    }
+
+        /* Style et animation de l'icône calqués sur Edit.cshtml */
+        summary i.fa {
+            margin-right: 10px;
+            transition: transform 0.2s;
+            transform: rotate(-90deg);
+        }
+
+    details[open] summary i.fa {
+        transform: rotate(0deg);
+        [cite: 24]
+    }
+</style>

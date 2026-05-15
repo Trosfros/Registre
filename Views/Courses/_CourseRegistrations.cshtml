@@ -1,0 +1,42 @@
+@model Models.Course
+
+@{
+    var groups = Model.Registrations
+                      .Where(r => r.Student != null)
+                      .GroupBy(r => r.Year)
+                      .OrderByDescending(g => g.Key);
+}
+
+@foreach (var yearGroup in groups)
+{
+    <details id="details-@yearGroup.Key" open style="margin-bottom: 5px;">
+        <summary class="cohort-header">
+            <i class="fa fa-caret-right arrow"></i>
+            <div class="cohort-title">
+                <strong>Cohorte @yearGroup.Key</strong> -
+                @if (ViewBag.ProfessorCode != null)
+                {
+                    <a href="/Profs/Details/@ViewBag.ProfessorCode" class="prof-link">
+                        @ViewBag.ProfessorName
+                    </a>
+                }
+                else
+                {
+                    <span>@ViewBag.ProfessorName</span>
+                }
+            </div>
+        </summary>
+
+        <div style="padding: 10px 0 10px 40px;">
+            @foreach (var reg in yearGroup.OrderBy(r => r.Student.LastName))
+            {
+                <div style="margin-bottom: 5px;">
+                    <a href="/Students/Details/@reg.Student.Code" style="text-decoration: none; display: flex;">
+                        <span style="color: blue; width: 100px; display: inline-block;">@reg.Student.Code</span>
+                        <span style="color: black;">@reg.Student.LastName @reg.Student.FirstName</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </details>
+}

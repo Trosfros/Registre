@@ -1,0 +1,22 @@
+@model Models.Student
+
+<details open id="details_info_perso">
+    <summary>
+        <i class="fa fa-graduation-cap"></i> @Model.FirstName @Model.LastName
+    </summary>
+
+    <div class="student-info-grid" style="padding: 15px 10px;">
+        <div class="info-row" style="margin-bottom: 8px;">
+            <i class="fa fa-barcode"></i> @Model.Code
+        </div>
+        <div class="info-row" style="margin-bottom: 8px;">
+            <i class="fa fa-phone"></i> @Model.Phone
+        </div>
+        <div class="info-row" style="margin-bottom: 8px;">
+            <i class="fa fa-paper-plane"></i> <a href="mailto:@Model.Email">@Model.Email</a>
+        </div>
+        <div class="info-row">
+            <i class="fa fa-birthday-cake"></i> @Model.BirthDate.ToString("d MMMM yyyy")
+        </div>
+    </div>
+</details>

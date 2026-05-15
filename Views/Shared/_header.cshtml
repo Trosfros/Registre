@@ -1,0 +1,238 @@
+﻿@{
+    string controller = HttpContext.Current.Request.RequestContext.RouteData.Values["controller"].ToString().ToLower();
+    string action = HttpContext.Current.Request.RequestContext.RouteData.Values["action"].ToString().ToLower();
+
+    bool search = Session["Search"] != null ? (bool)Session["Search"] : false;
+    string searchString = Session["SearchString"] != null ? (string)Session["SearchString"] : "";
+    string currentMediaId = Session["CurrentMediaId"] != null ? Session["CurrentMediaId"].ToString() : "";
+    string currentMediaTitle = Session["currentMediaTitle"] != null ? (string)Session["currentMediaTitle"] : "";
+    string selectedCategory = Session["CurrentSelectedCategory"] != null ? (string)Session["CurrentSelectedCategory"] : "";
+    bool SearchAscending = Session["SortAscending"] != null ? (bool)Session["SortAscending"] : false;
+
+
+    string iconSortBy = "";
+    string iconSortByTitle = "";
+
+    var Categories = (List<string>)Session["Categories"];
+
+    bool userConnected = Models.User.ConnectedUser != null;
+    bool userIsAdmin = userConnected ? Models.User.ConnectedUser.IsAdmin : false;
+    bool userCanWrite = userConnected ? Models.User.ConnectedUser.CanWrite : false;
+    string index = RouteConfig.DefaultAction();
+}
+
+<div class="section roundedBorder">
+    <div class="headerMenu">
+        <img src="~/Content/UI-Images/clgIcon.png" style="width:32px; height:32px; margin-right:10px;" alt="Logo">
+        <div class="pageTitle">
+            @if (userConnected)
+            {
+                if (action != "list")
+                {
+                    <span>@ViewBag.Title</span>
+                }
+                else
+                {
+                    <a href="/Students/List" style="text-decoration:none; color: @(controller == "students" ? "#333" : "#ccc")">Étudiants</a>
+                    <a href="/Courses/List" style="text-decoration:none; color: @(controller == "courses" ? "#333" : "#ccc"); margin-left:10px;">Cours</a>
+                    <a href="/Profs/List" style="text-decoration:none; color: @(controller == "profs" ? "#333" : "#ccc"); margin-left:10px;">Profs</a>
+                }
+            }
+            else
+            {
+                <span>Registre</span>
+            }
+        </div>
+        @switch (action)
+        {
+            case "setyear":
+                <div id="mainMenuPanel" class="menu">
+                    <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre"
+                       onclick="submitForm()"></i>
+                    <a href="/Students/List" class="cmdIcon fa fa-square-xmark" title="Annuler"></a>
+                </div>
+                break;
+            case "login": break;
+            case "subscribe":
+            case "editprofil":
+                <div id="mainMenuPanel" class="menu">
+                    <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre" onclick="submitForm()"></i>
+                    <a class="cmdIcon fa fa-square-xmark" title="Annuler" onclick="history.back()"></a>
+                </div>
+                break;
+
+            case "list":
+                <div id="mainMenuPanel" class="menu">
+                    @if (userCanWrite)
+                    {
+                        <a href="/@controller/Create" class="cmdIcon fa fa-circle-plus" title="Ajouter..."></a>
+                    }
+
+                    <a href="/@controller/ToggleMediaSort" class="cmdIcon @iconSortBy" title="@iconSortByTitle"></a>
+
+                    @if (SearchAscending)
+                    {
+                        <a href="/@controller/ToggleSort" class="cmdIcon fa fa-arrow-down-short-wide" title="Tri ascendant..."></a>
+                    }
+                    else
+                    {
+                        <a href="/@controller/ToggleSort" class="cmdIcon fa fa-arrow-up-wide-short" title="Tri descendant..."></a>
+                    }
+
+                    <a href="/@controller/ToggleSearch" class="cmdIcon fa fa-search" title="Recherche..."></a>
+
+                    <div id="menu" class="dropdown ms-auto">
+                        <div data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="cmdIcon fa fa-bars" title="Menu"></i>
+                        </div>
+                        <div class="dropdown-menu noselect" id="DDMenu" style="width:300px !important">
+                            <div class="dropdown-item item-layout">
+                                <i class="menuIcon fa fa-address-card"></i>
+                                <a href="/Accounts/EditProfil">Profil...</a>
+                            </div>
+                            <div class="dropdown-item item-layout">
+                                <i class="menuIcon fa fa-sign-out"></i>
+                                <a href="/Accounts/Logout">Déconnexion...</a>
+                            </div>
+                            @if (userIsAdmin)
+                            {
+                                <div class="dropdown-divider"></div>
+
+                                <div class="dropdown-item item-layout">
+                                    <i class="menuIcon fa fa-users"></i>
+                                    <a href="/Accounts/ManageUsers">
+                                        Gestion des usagers...
+                                    </a>
+                                </div>
+                                <div class="dropdown-item item-layout">
+                                    <i class="menuIcon fa fa-calendar-days"></i>
+                                    <a href="/Accounts/LoginsJournal">
+                                        Historique de connexions...
+                                    </a>
+                                </div>
+                                <div class="dropdown-item item-layout">
+                                    <i class="menuIcon fa fa-gear"></i>
+                                    <a href="/Accounts/EventsJournal">
+                                        Journal d'activités...
+                                    </a>
+                                </div>
+                            }
+
+                            <div class="dropdown-divider"></div>
+
+                            <div class="dropdown-item item-layout">
+                                <i class="menuIcon fa fa-info-circle"></i>
+                                <a href="/Home/About" class="...">À propos...</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                break;
+
+            case "details":
+                <div id="mainMenuPanel" class="menu">
+                    <div id="likesPanel"></div>
+                    @if (userCanWrite)
+                    {
+
+                        var targetId = (controller == "students") ? Model.Code : Model.Id;
+
+
+                        string displayName = (controller == "students") ? (Model.FirstName + " " + Model.LastName) :
+                                             (controller == "courses" ? Model.Code : Model.Title);
+
+                        <a href="/@controller/Edit/@targetId" class="cmdIcon fa fa-pen-to-square" title="Modifier..."></a>
+
+                        <i class="cmdIcon fa fa-trash-can"
+                           title="Effacer"
+                           style="cursor:pointer"
+                           onclick="bootbox.confirm(`<b style='color:red'>Effacer : </b><h3>@displayName ?</h3>`, function(result){
+                   if (result) {
+                       // Soumet le formulaire 'deleteForm' présent dans la page Details.cshtml
+                       document.getElementById('deleteForm').submit();
+                   }
+               })">
+                        </i>
+                    }
+                    <a href="/@controller/List" class="cmdIcon fa fa-square-xmark" title="retour"></a>
+                </div>
+                break;
+
+            case "create":
+                if (userCanWrite)
+                {
+                    <div id="mainMenuPanel" class="menu">
+                        <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre" onclick="document.getElementById('btn-submit-main').click()"></i>
+                        <a href="@index" class="cmdIcon fa fa-square-xmark" title="Annuler"></a>
+                    </div>
+                }
+                break;
+
+            case "edit":
+                <div id="mainMenuPanel" class="menu">
+                    <i class="cmdIcon submitCmd fa fa-circle-check" title="Soumettre"
+                       onclick="submitForm()"></i>
+
+
+                    @{
+                        var cancelId = (controller == "profs") ? Model.Code : Model.Id;
+                    }
+                    <a href="/@controller/Details/@cancelId" class="cmdIcon fa fa-square-xmark" title="Annuler"></a>
+                </div>
+                break;
+
+            case "loginsjournal":
+            case "eventsjournal":
+            case "manageusers":
+            case "about":
+                <div id="mainMenuPanel" class="menu">
+                    
+                    <a href="/Students/List" class="cmdIcon fa fa-square-xmark" title="Retour"></a>
+                </div>
+                break;
+        }
+    </div>
+</div>
+
+@if (search && (controller == "medias" || controller == "courses" || controller == "profs" || controller == "students") && action == "list")
+{
+    <div class="searchBar" style="display: flex; justify-content: flex-start; padding-left: 5px;">
+        
+        <form id="searchForm"
+              action="/@(controller == "students" ? "Students" : "Home")/Search"
+              method="post"
+              onsubmit="return typeof refreshStudents === 'function' ? false : true;"
+              style="width: 100%; display: flex; justify-content: flex-start; gap: 10px;">
+
+            <input type="search"
+                   name="searchString"
+                   id="searchInput"
+                   class="section roundedBorder searchBarItem"
+                   value="@searchString"
+                   placeholder="Recherche..."
+                
+                   oninput="if(typeof refreshStudents === 'function') refreshStudents();"
+                   style="width: 300px !important; margin-left: 0;"
+                   autofocus>
+
+            @if (controller == "students")
+            {
+                <select name="searchYear"
+                        id="searchYear"
+                        class="section roundedBorder"
+                        @* AJAX pour les étudiants *@
+                        onchange="if(typeof refreshStudents === 'function') refreshStudents();"
+                        style="padding: 5px; cursor: pointer;">
+                    <option value="">Toutes les cohortes</option>
+                    @for (int year = DateTime.Now.Year; year >= 2020; year--)
+                    {
+                        var yStr = year.ToString();
+                        <option value="@yStr" @(Session["SearchYear"] != null && Session["SearchYear"].ToString() == yStr ? "selected" : "")>
+                            @yStr
+                        </option>
+                    }
+                </select>
+            }
+        </form>
+    </div>
+}

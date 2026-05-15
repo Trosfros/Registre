@@ -1,0 +1,106 @@
+@model Models.Teacher
+
+@{
+    ViewBag.Title = "Prof - Ajout";
+    string displayCode = "CLG-420-" + new Random().Next(10000, 99999);
+    string today = DateTime.Now.ToString("yyyy-MM-dd");
+}
+
+<div style="padding: 10px; font-family: Arial, sans-serif;">
+
+    @using (Html.BeginForm("Create", "Profs", FormMethod.Post, new { enctype = "multipart/form-data", id = "createForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.Code, new { @Value = displayCode })
+
+        <div class="toggle-section" data-target="infoCreate" style="background-color: #ccc; padding: 8px 10px; border-radius: 4px; cursor: pointer; margin-bottom: 5px;">
+            <i class="fa fa-caret-down toggle-icon" style="margin-right: 10px; transition: transform 0.3s;"></i>
+            <span style="font-weight: bold;">Informations - [@displayCode]</span>
+        </div>
+
+        <div id="infoCreate" style="padding: 15px 10px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Prénom</label>
+                @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control", style = "width: 100%; border-radius: 8px;" })
+                @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Nom</label>
+                @Html.TextBoxFor(model => model.LastName, new { @class = "form-control", style = "width: 100%; border-radius: 8px;" })
+                @Html.ValidationMessageFor(model => model.LastName, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Adresse Courriel</label>
+                @Html.TextBoxFor(model => model.Email, new { @class = "form-control", style = "width: 100%; border-radius: 8px;" })
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Date d'embauche</label>
+                @Html.TextBoxFor(model => model.StartDate, new { @class = "form-control", type = "date", style = "width: 100%; border-radius: 8px; background-color: #eee;", @Value = today, @readonly = "readonly" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Téléphone</label>
+                @Html.TextBoxFor(model => model.Phone, new { @id = "Phone", @class = "form-control", style = "width: 100%; border-radius: 8px;", placeholder = "(000) 000-0000 poste 00000" })
+                @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: bold;">Avatar</label>
+                <div style="margin-bottom: 10px;">
+                    
+                    <input type="file" name="AvatarUpload" id="AvatarUpload" accept="image/*" style="display: none;" />
+                    <label for="AvatarUpload" style="cursor: pointer;">
+                        <div id="imagePreviewContainer" style="width: 100%; max-width: 400px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; background-color: #f9f9f9;">
+                            <img id="avatar-preview" src="@Url.Content("~/Content/UI-Images/na.png")" style="width: 100%; display: block;" />
+                        </div>
+                        <div style="margin-top: 5px; color: #3498db; font-size: 0.9em;"><i class="fa fa-camera"></i> Cliquez sur l'image pour la changer</div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" id="btn-submit-hidden" style="display:none;"></button>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.maskedinput/1.4.1/jquery.maskedinput.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#Phone").mask("(999) 999-9999 ?poste 99999");
+
+            $('#AvatarUpload').on('change', function () {
+                var file = this.files[0];
+                if (file) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('#avatar-preview').attr('src', e.target.result);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            $('.toggle-section').click(function () {
+                var targetId = $(this).data('target');
+                var content = $('#' + targetId);
+                var icon = $(this).find('.toggle-icon');
+                content.slideToggle(300, function () {
+                    icon.css('transform', content.is(':visible') ? 'rotate(0deg)' : 'rotate(-90deg)');
+                });
+            });
+        });
+
+        function submitForm() {
+            var form = document.getElementById('createForm');
+            if (form.checkValidity()) {
+                document.getElementById('btn-submit-hidden').click();
+            } else {
+                form.reportValidity();
+            }
+        }
+    </script>
+}
